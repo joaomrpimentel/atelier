@@ -165,7 +165,7 @@ function badgeHtml(it) {
 function contentSig(it) {
   const def = types[it.type];
   if (def) return def.sig ? def.sig(it) : JSON.stringify([it.text, it.caption, it.src, it.data, it.meta, it.author]);
-  return JSON.stringify([it.type, it.text, it.caption, it.src, it.meta?.license, it.meta?.model, it.author, config.gemini.enabled]);
+  return JSON.stringify([it.type, it.text, it.caption, it.src, it.meta?.license, it.meta?.model, it.meta?.said, it.author, config.gemini.enabled]);
 }
 
 // Origem IA: imagem gerada (Gemini, via API ou app) ou item criado pelo Claude.
@@ -186,7 +186,9 @@ function buildContent(el, it) {
   } else if (it.type === 'frame') {
     el.innerHTML = `<div class="ftitle" data-field="text">${esc(it.text || 'Frame')}</div>${badge}<div class="rz"></div>`;
   } else if (it.type === 'prompt') {
-    el.innerHTML = `${badge}<div class="plabel">PROMPT</div><div class="body" data-field="text">${esc(it.text)}</div>
+    // Tradução visível: o que a pessoa disse → o prompt que vai pra IA.
+    const said = it.meta?.said ? `<div class="psaid"><div class="plabel">VOCÊ DISSE</div><div class="said">${esc(it.meta.said)}</div></div>` : '';
+    el.innerHTML = `${badge}${said}<div class="plabel">${said ? 'PRA IA' : 'PROMPT'}</div><div class="body" data-field="text">${esc(it.text)}</div>
       <div class="pbtns"><button data-act="copy">Copiar</button><button data-act="gen" ${config.gemini.enabled ? '' : 'disabled title="Configure GEMINI_API_KEY no .env, ou gere no app do Gemini e solte a imagem aqui"'}>Gerar</button></div><div class="rz"></div>`;
   } else {
     el.innerHTML = `${badge}<div class="body" data-field="text">${esc(it.text)}</div><div class="rz"></div>`;
@@ -480,6 +482,11 @@ vp.addEventListener('pointerup', endDrag);
 vp.addEventListener('pointercancel', endDrag);
 
 vp.addEventListener('dblclick', (e) => {
+  // Com pointer capture o Chrome entrega o dblclick ao #viewport: reenvia pro elemento sob o ponteiro.
+  if (e.target === vp) {
+    const real = document.elementFromPoint(e.clientX, e.clientY);
+    if (real && real !== vp && vp.contains(real)) { real.dispatchEvent(new MouseEvent('dblclick', e)); return; }
+  }
   const itemEl = e.target.closest('.item');
   if (!itemEl) {
     if (tool === 'select') createAt('note', toWorld(e.clientX, e.clientY));
