@@ -1,6 +1,8 @@
 # <img src="public/logo.svg" width="36" align="top"> atelier
 
-Board visual colaborativo entre você e o Claude. Ideias, referências, fluxos, textos e geração de imagem num canvas infinito, com sync em tempo real.
+Caderno de direção criativa entre você e o Claude: um canvas infinito de cortiça com ideias, referências, personagens, histórias, mockups e geração de imagem, sincronizado em tempo real.
+
+É uma camada de tradução: quando você não sabe descrever o que quer, o Claude pergunta com opções visuais; o que você escolhe vira a bíblia do projeto, e a bíblia guia cada prompt e cada imagem gerada.
 
 Você mexe no navegador. O Claude mexe pelo MCP: lê o board, **vê** o board (snapshot em PNG), adiciona notas, busca referências com licença aberta, conecta ideias e gera imagens com o Gemini. Tudo aparece ao vivo pros dois.
 
@@ -27,6 +29,8 @@ O MCP sobe o servidor web sozinho se ele não estiver rodando.
 | Zoom | Ctrl + roda, `+` `-`, `0` enquadra tudo (ou a seleção) |
 | Nova nota | duplo clique no vazio, ou `N` |
 | Texto, frame, seta, prompt | `T`, `F`, `A` (clique origem → destino), `P` |
+| Pergunta visual, bíblia, mockup | `Q`, `B`, `M` |
+| Personagem, cena | `C`, `S` (solte uma imagem na ficha pra virar retrato) |
 | Editar | duplo clique ou Enter · Esc/Ctrl+Enter termina |
 | Selecionar em área | Shift + arrastar |
 | Imagens | colar, soltar arquivo/link, ou botão 🖼 |
@@ -60,6 +64,12 @@ O modelo padrão é `gemini-2.5-flash-image`. Troque com `GEMINI_IMAGE_MODEL`. A
 | `canvas_export` / `canvas_import` | JSON Canvas (Obsidian): exporta pra uma pasta/vault, importa um `.canvas` |
 | `mockup_create` / `mockup_update` | interface em HTML vivo (HUD, menu, tela de app) num card com moldura; devolve o screenshot |
 | `mockup_view` | screenshot novo do mockup (largura/altura à escolha) e, se pedir, o código |
+| `briefing_ask` / `briefing_answers` | pergunta visual com opções (✓/✕) e o que a pessoa escolheu |
+| `bible_read` / `bible_update` | bíblia do projeto: paleta, regras, estilo, glossário, referências aprovadas |
+| `prompt_translate` | card com o que a pessoa disse e o prompt traduzido pra IA |
+| `image_generate_guided` | gera aplicando a bíblia e as referências aprovadas |
+| `character_upsert` / `scene_upsert` | fichas de personagem e cenas numeradas |
+| `story_outline` / `story_arrange` | resumo da história e organização das cenas no board |
 
 ## Obsidian / JSON Canvas
 
