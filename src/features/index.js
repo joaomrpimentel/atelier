@@ -3,3 +3,4 @@
 import './jsoncanvas.js';
 import './briefing.js';
 import './mockup.js';
+import './story.js';

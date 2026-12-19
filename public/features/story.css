@@ -1,0 +1,65 @@
+/* História: fichas de personagem e cenas. Papel, serifa, muito ar. */
+#viewport.tool-character, #viewport.tool-scene { cursor: crosshair; }
+
+.item.character, .item.scene {
+  background: var(--paper); border-radius: 3px; box-shadow: var(--shadow-paper);
+  padding: 18px 18px 18px;
+}
+.item.ai-claude.character, .item.ai-claude.scene { border-left: 3px solid var(--claude); padding-left: 15px; }
+.item.character [data-field], .item.scene [data-field] { outline: none; }
+
+/* placeholders: só aparecem com o card selecionado ou em edição */
+.item.character [data-field]:empty::before, .item.scene [data-field]:empty::before { color: rgba(116, 104, 91, .55); font-style: italic; }
+.item:not(.selected) .st-role:empty, .item:not(.selected) .st-summary:empty,
+.item:not(.selected) .st-traits:empty, .item:not(.selected) .st-text:empty, .item:not(.selected) .st-beat:empty { display: none; }
+.st-role:empty::before { content: 'papel'; }
+.st-summary:empty::before { content: 'quem é, o que quer, o que esconde'; }
+.st-traits:empty::before { content: 'traços, separados por vírgula'; font-size: 12px; }
+.st-text:empty::before { content: 'o que acontece'; }
+.st-beat:empty::before { content: 'beat'; }
+.st-name:empty::before, .st-title:empty::before { content: 'sem nome'; }
+
+/* ---------- personagem ---------- */
+.st-head { display: flex; gap: 16px; align-items: flex-start; }
+.st-portrait {
+  flex: none; width: 92px; height: 116px; overflow: hidden; border-radius: 2px;
+  background: #efe8dc; box-shadow: inset 0 0 0 1px rgba(42, 36, 32, .06);
+}
+.st-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.st-portrait svg { display: block; width: 100%; height: 100%; fill: none; stroke: #bcae9a; stroke-width: 1.4; }
+.item.st-drop .st-portrait { box-shadow: 0 0 0 2px var(--ink); }
+.st-id { min-width: 0; flex: 1; padding-top: 2px; }
+.st-name { font: 32px/1.02 var(--serif); letter-spacing: -.005em; color: var(--ink); word-wrap: break-word; }
+.st-role {
+  margin-top: 6px; font: 500 12.5px/1.4 var(--font); font-variant-caps: all-small-caps; letter-spacing: .14em; color: var(--muted);
+}
+.st-role:empty::before { font-variant-caps: normal; letter-spacing: 0; font-size: 12px; }
+.st-palette { display: flex; gap: 6px; margin-top: 12px; }
+.st-palette i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(42, 36, 32, .14); }
+.st-summary { margin-top: 14px; font-size: 13.5px; line-height: 1.5; color: #3a322b; white-space: pre-wrap; word-wrap: break-word; }
+.st-traits { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.st-traits span {
+  padding: 2px 10px; border-radius: 999px; font-size: 11.5px; line-height: 17px; color: #4a4038;
+  box-shadow: inset 0 0 0 1px rgba(42, 36, 32, .18);
+}
+.st-traits[contenteditable] { display: block; font-size: 13px; }
+
+/* ---------- cena ---------- */
+.st-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.st-num { font: italic 16px/1 var(--serif); color: #8a7a66; }
+.st-beat { font: 500 12px/1.4 var(--font); font-variant-caps: all-small-caps; letter-spacing: .14em; color: #9a6b1c; text-align: right; }
+.st-beat:empty::before { font-variant-caps: normal; letter-spacing: 0; font-size: 11px; }
+.st-title { margin-top: 8px; font: 26px/1.08 var(--serif); color: var(--ink); word-wrap: break-word; }
+.st-text { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: #3a322b; white-space: pre-wrap; word-wrap: break-word; }
+.st-cast { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.st-avs { display: flex; flex: none; padding-left: 4px; }
+.st-av {
+  width: 28px; height: 28px; margin-left: -4px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer;
+  display: grid; place-items: center; background: #efe8dc; box-shadow: 0 0 0 2px var(--paper);
+  font: 14px/1 var(--serif); color: #5b4f43; transition: transform .12s;
+}
+.st-av:hover { transform: translateY(-2px); z-index: 1; }
+.st-av img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.st-names { min-width: 0; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* small caps via font-variant (não text-transform): a edição inline salva o texto como foi digitado */
