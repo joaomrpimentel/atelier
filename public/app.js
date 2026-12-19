@@ -313,13 +313,18 @@ function deleteSelection() {
 }
 
 // ---------- edição de texto ----------
+// data-field="text" edita it.text; data-field="data.name" edita it.data.name.
+function getField(it, field) {
+  return String((field.startsWith('data.') ? it.data?.[field.slice(5)] : it[field]) ?? '');
+}
+
 function startEdit(id, el, isNew = false) {
   if (!el) return;
   endEdit();
   const it = state.items[id];
   const field = el.dataset.field;
   editing = { id, field, el, isNew };
-  el.textContent = it[field] || '';
+  el.textContent = getField(it, field);
   el.contentEditable = 'plaintext-only';
   el.focus();
   const range = document.createRange();
@@ -339,7 +344,7 @@ function endEdit() {
   const value = el.innerText.replace(/\n$/, '').trim();
   els.get(id)._sig = null;
   if (!value && it.type === 'note' && isNew) return sendOps([{ op: 'del', kind: 'item', id }]);
-  if (value !== (it[field] || '')) sendOps([patch(id, { [field]: value })]);
+  if (value !== getField(it, field)) sendOps([patch(id, field.startsWith('data.') ? { data: { [field.slice(5)]: value } } : { [field]: value })]);
   else render();
 }
 
