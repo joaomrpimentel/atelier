@@ -58,6 +58,8 @@ O modelo padrão é `gemini-2.5-flash-image`. Troque com `GEMINI_IMAGE_MODEL`. A
 | `refs_search` | busca no Openverse (Wikimedia, museus, Flickr CC) com folha de contato numerada |
 | `image_generate` | Gemini com referências do board |
 | `canvas_export` / `canvas_import` | JSON Canvas (Obsidian): exporta pra uma pasta/vault, importa um `.canvas` |
+| `mockup_create` / `mockup_update` | interface em HTML vivo (HUD, menu, tela de app) num card com moldura; devolve o screenshot |
+| `mockup_view` | screenshot novo do mockup (largura/altura à escolha) e, se pedir, o código |
 
 ## Obsidian / JSON Canvas
 
@@ -71,6 +73,12 @@ O Atelier fala [JSON Canvas 1.0](https://jsoncanvas.org/spec/1.0/), o formato ab
 Mapeamento: nota → nó `text`; texto → `text` com `# título`; prompt → `text` começando com `**Prompt**` (o pedido original vai como citação); imagem → nó `file` (`assets/…`); frame → `group`; tipos customizados (personagem, cena…) → `text` com markdown legível dos campos. Na volta, `text`/`file`/`link`/`group` viram nota/título/prompt, imagem, nota com o link e frame.
 
 Fidelidade: cada nó e aresta leva uma propriedade extra `"atelier"` com o item original (o formato permite campos extras; o Obsidian ignora). Ao importar, o item é restaurado exatamente, com ids novos só se colidirem, e o que foi mudado fora (posição, tamanho, texto, título do grupo, cor) prevalece.
+
+## Mockups
+
+Cards de HTML vivo (ferramenta `M` na barra, ou `mockup_create` pelo Claude), com moldura de desktop, celular ou nenhuma. O card arrasta como qualquer item; **duplo clique** (ou o botão *interagir*) libera a interface, **Esc** ou clique fora volta. O HTML fica em `assets/<hash>.html` e roda num iframe `sandbox="allow-scripts"` com CSP sem rede: não enxerga o app nem a internet. Imagens do board entram por `../assets/<arquivo>` ou data URI.
+
+Screenshots (miniatura no snapshot e retorno pro Claude) usam o Chrome/Chromium instalado, pela linha de comando, sem puppeteer. Ele é procurado em `ATELIER_CHROME` e depois `google-chrome-stable`, `chromium`, `chromium-browser`, `google-chrome` no PATH. Sem Chrome, o mockup funciona igual no navegador; o snapshot mostra só o título.
 
 ## Dados
 

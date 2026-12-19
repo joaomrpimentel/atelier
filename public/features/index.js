@@ -2,3 +2,4 @@
 // Adicione uma linha por feature: import './nome.js';
 import './jsoncanvas.js';
 import './briefing.js';
+import './mockup.js';

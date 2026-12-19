@@ -1,0 +1,50 @@
+/* Mockups: moldura de dispositivo discreta + HTML vivo escalado. */
+.item.mockup { --mk-r: 26px; }
+.item.mockup.selected { border-radius: 12px; }
+.mk-dev { position: absolute; inset: 0; }
+
+/* desktop: janela mínima de papel */
+.mk-dev.mk-desktop { background: var(--paper); border-radius: 10px; box-shadow: 0 0 0 1px rgba(42, 36, 32, .1), var(--shadow-paper); }
+.mk-bar { position: absolute; left: 0; right: 0; top: 0; height: 30px; display: flex; align-items: center; justify-content: center; }
+.mk-dots { position: absolute; left: 11px; top: 11px; display: flex; gap: 5px; }
+.mk-dots i { width: 8px; height: 8px; border-radius: 50%; background: #ddd5c8; }
+.mk-title { max-width: calc(100% - 180px); font: 12px/30px var(--font); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: none; cursor: move; }
+.mk-desktop .mk-screen { border-radius: 0 0 9px 9px; }
+
+/* mobile: bezel fino escuro */
+.mk-dev.mk-mobile { background: #1d1a18; border-radius: calc(var(--mk-r) + 10px); box-shadow: inset 0 0 0 1px #4a443e, 0 0 0 1px rgba(0, 0, 0, .25), var(--shadow-paper); }
+.mk-mobile .mk-screen { border-radius: var(--mk-r); }
+
+/* sem moldura */
+.mk-dev.mk-none { box-shadow: var(--shadow-paper); border-radius: 3px; }
+.mk-none .mk-screen { border-radius: 3px; }
+
+.mk-screen { position: absolute; overflow: hidden; background: #efe9de; isolation: isolate; }
+.mk-screen iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
+.mk-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; z-index: 1; pointer-events: none; transition: opacity .3s; }
+.mk-thumb.gone { opacity: 0; }
+.mk-shield { position: absolute; inset: 0; z-index: 2; cursor: default; }
+.mk-dev.mk-live .mk-shield { display: none; }
+
+/* título acima do card (mobile / sem moldura), como nos frames */
+.mk-label { position: absolute; left: 2px; bottom: calc(100% + 6px); max-width: 100%; font: italic 17px/1.2 var(--serif); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: none; text-shadow: 0 1px 0 rgba(255, 240, 220, .35); }
+
+/* botão interagir */
+.mk-play {
+  position: absolute; z-index: 4; right: 8px; top: 5px; height: 20px; padding: 0 9px 0 20px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(42, 36, 32, .14); background: var(--paper); color: var(--muted); font: 500 10.5px/18px var(--font); letter-spacing: .03em;
+  opacity: 0; transition: opacity .15s, background .15s, color .15s;
+}
+.mk-play::before { content: ''; position: absolute; left: 8px; top: 5.5px; border: 4px solid transparent; border-left: 6px solid currentColor; border-right: 0; }
+.item.mockup:hover .mk-play, .item.mockup.selected .mk-play, .item.mockup:has(.mk-live) .mk-play { opacity: 1; }
+.mk-play:hover { color: var(--ink); background: #fff; }
+.item.mockup:not(:has(.mk-desktop)) .mk-play { top: -34px; right: 0; }
+
+/* modo interativo */
+.mk-dev.mk-live { outline: 2px solid var(--claude); outline-offset: 5px; }
+.item.mockup.selected:has(.mk-live) { outline: none; }
+.item.mockup:has(.mk-live) .mk-play { background: var(--claude); border-color: var(--claude); color: #fff; padding-left: 9px; }
+.item.mockup:has(.mk-live) .mk-play::before { display: none; }
+.item.mockup.ai-claude .mk-dev.mk-desktop:not(.mk-live) { box-shadow: 0 0 0 1px rgba(91, 91, 214, .45), var(--shadow-paper); }
+.item.mockup:not(:has(.mk-desktop)) > .badge { left: auto; right: 14px; }
+.item.mockup:has(.mk-desktop) > .badge { left: 56px; }
