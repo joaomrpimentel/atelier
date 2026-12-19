@@ -25,6 +25,9 @@ const ASSET_RE = /^assets\/[a-zA-Z0-9._-]+$/;
 
 const boards = new Map();
 
+// Ganchos chamados depois de cada gravação do board: (board) => void. Erros são só logados.
+export const saveHooks = [];
+
 export function getBoard(name) {
   if (!NAME_RE.test(name || '')) throw new HttpError(400, `nome de board inválido: ${name}`);
   let b = boards.get(name);
@@ -165,6 +168,9 @@ class Board {
     const tmp = `${this.file}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(this.state, null, 1));
     fs.renameSync(tmp, this.file);
+    for (const h of saveHooks) {
+      try { h(this); } catch (e) { console.error('[atelier] save hook:', e.message); }
+    }
   }
 
   saveAsset(buf, mimeHint) {

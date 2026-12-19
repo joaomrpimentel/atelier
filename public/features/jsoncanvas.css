@@ -1,0 +1,22 @@
+/* JSON Canvas: botão discreto no HUD do topo + menu */
+.jc { position: relative; display: flex; align-items: center; }
+.jc .jc-btn { min-width: 28px; height: 28px; border-radius: 8px; color: var(--muted); }
+.jc .jc-btn svg { width: 17px; height: 17px; stroke-width: 1.5; }
+.jc .jc-btn.on { background: rgba(42, 36, 32, .07); color: var(--ink); }
+
+.jc-menu {
+  position: absolute; top: calc(100% + 12px); left: -8px; z-index: 20; width: 248px; padding: 6px;
+  background: var(--paper); border-radius: 12px; box-shadow: var(--shadow-float);
+  animation: jcin .14s ease-out;
+}
+@keyframes jcin { from { opacity: 0; transform: translateY(-4px); } }
+.jc-head { padding: 8px 10px 6px; font: italic 18px/1 var(--serif); color: var(--ink); }
+.jc-head span { font: 11px var(--font); font-style: normal; color: var(--muted); letter-spacing: .02em; }
+.hud .jc-menu button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; height: auto;
+  padding: 7px 10px; border-radius: 8px; text-align: left;
+}
+.jc-menu b { font-weight: 500; font-size: 13px; color: var(--ink); }
+.jc-menu small { font-size: 11.5px; color: var(--muted); }
+.hud .jc-menu .jc-quiet b { color: #8a4a3a; }
+.jc-tip { margin: 4px 10px 6px; padding-top: 8px; border-top: 1px solid var(--hair); font-size: 11px; line-height: 1.4; color: var(--muted); }

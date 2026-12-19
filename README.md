@@ -57,10 +57,24 @@ O modelo padrão é `gemini-2.5-flash-image`. Troque com `GEMINI_IMAGE_MODEL`. A
 | `board_connect` | setas com rótulo |
 | `refs_search` | busca no Openverse (Wikimedia, museus, Flickr CC) com folha de contato numerada |
 | `image_generate` | Gemini com referências do board |
+| `canvas_export` / `canvas_import` | JSON Canvas (Obsidian): exporta pra uma pasta/vault, importa um `.canvas` |
+
+## Obsidian / JSON Canvas
+
+O Atelier fala [JSON Canvas 1.0](https://jsoncanvas.org/spec/1.0/), o formato aberto do Obsidian Canvas.
+
+- **Sincronização automática:** a cada gravação o board também escreve `boards/<nome>/<nome>.canvas`. Abra a pasta do board como vault no Obsidian (ou coloque-a dentro de um) e o canvas aparece com as imagens de `assets/`. É só leitura nesse sentido: mudanças feitas no Obsidian voltam pelo import.
+- **No navegador:** botão de arquivo ao lado do seletor de board → *Exportar* (baixa o `.canvas`), *Importar…* (ao lado do conteúdo atual) ou *Substituir pelo arquivo…*. Selecione o `.canvas` junto com as imagens dele pra trazê-las.
+- **Pelo Claude:** `canvas_export` (com `path`, grava `<board>.canvas` + `assets/` numa pasta, ex: um vault; `vault` ajusta os caminhos se for subpasta) e `canvas_import` (lê um `.canvas` do disco, acha as imagens relativas a ele ou à raiz do vault).
+- **HTTP:** `GET /api/<board>/export.canvas` e `POST /api/<board>/import?mode=merge|replace` com o documento (ou `{ canvas, files: { "<caminho>": base64 } }`).
+
+Mapeamento: nota → nó `text`; texto → `text` com `# título`; prompt → `text` começando com `**Prompt**` (o pedido original vai como citação); imagem → nó `file` (`assets/…`); frame → `group`; tipos customizados (personagem, cena…) → `text` com markdown legível dos campos. Na volta, `text`/`file`/`link`/`group` viram nota/título/prompt, imagem, nota com o link e frame.
+
+Fidelidade: cada nó e aresta leva uma propriedade extra `"atelier"` com o item original (o formato permite campos extras; o Obsidian ignora). Ao importar, o item é restaurado exatamente, com ids novos só se colidirem, e o que foi mudado fora (posição, tamanho, texto, título do grupo, cor) prevalece.
 
 ## Dados
 
-Cada board fica em `boards/<nome>/board.json` + `assets/`. Arquivos simples, dá pra versionar, copiar, fazer backup. Mude o local com `ATELIER_DATA`.
+Cada board fica em `boards/<nome>/board.json` + `assets/` (+ `<nome>.canvas`, cópia em JSON Canvas). Arquivos simples, dá pra versionar, copiar, fazer backup. Mude o local com `ATELIER_DATA`.
 
 ## Arquitetura
 
