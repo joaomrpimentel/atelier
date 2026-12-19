@@ -37,7 +37,14 @@ const bapi = (p, o) => api(`/${encodeURIComponent(BOARD)}${p}`, o);
 
 function sendOps(ops) {
   if (!ops.length) return;
-  applyOps(ops.map((o) => (o.op === 'patch' ? { ...o, op: 'put', value: { ...state.items[o.id], ...o.value } } : o)), 'local');
+  applyOps(ops.map((o) => {
+    if (o.op !== 'patch') return o;
+    const cur = state.items[o.id] || {};
+    const value = { ...cur, ...o.value };
+    if (o.value.meta) value.meta = { ...cur.meta, ...o.value.meta };
+    if (o.value.data) value.data = { ...cur.data, ...o.value.data };
+    return { ...o, op: 'put', value };
+  }), 'local');
   bapi('/ops', { method: 'POST', body: { ops, origin: 'user' } }).catch((e) => toast(e.message, 'err'));
 }
 const patch = (id, value) => ({ op: 'patch', kind: 'item', id, value });
