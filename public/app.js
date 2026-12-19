@@ -97,7 +97,8 @@ function setSelection(ids) {
 // ---------- geometria ----------
 function boxOf(it) {
   const el = els.get(it.id);
-  const h = it.type === 'image' || it.type === 'frame' || !el ? it.h : el.offsetHeight;
+  const fixed = it.type === 'image' || it.type === 'frame' || types[it.type]?.autoHeight === false;
+  const h = fixed || !el ? it.h : el.offsetHeight;
   return { x: it.x, y: it.y, w: it.w, h };
 }
 function bboxOf(items) {
@@ -142,7 +143,21 @@ function applyOps(ops, origin) {
   }
 }
 
+// ---------- extensões (public/features/*.js) ----------
+// types[name] = { build(el, it, atelier), sig?(it), autoHeight?: bool (padrão true), resizeH?: bool }
+const types = {};
+const customTools = {}; // id -> { create(p) -> spec | Promise<spec>, edit?: 'text' }
+
+function badgeHtml(it) {
+  const ai = aiSource(it);
+  if (!ai) return '';
+  const tip = ai.kind === 'gemini' && it.meta?.prompt ? `Gerado pelo Gemini. Prompt: ${it.meta.prompt}` : `Criado pelo ${ai.label}`;
+  return `<span class="badge ${ai.kind}" title="${esc(tip)}"><i></i>${ai.label}</span>`;
+}
+
 function contentSig(it) {
+  const def = types[it.type];
+  if (def) return def.sig ? def.sig(it) : JSON.stringify([it.text, it.caption, it.src, it.data, it.meta, it.author]);
   return JSON.stringify([it.type, it.text, it.caption, it.src, it.meta?.license, it.meta?.model, it.author, config.gemini.enabled]);
 }
 
@@ -154,6 +169,7 @@ function aiSource(it) {
 }
 
 function buildContent(el, it) {
+  if (types[it.type]) return types[it.type].build(el, it, window.atelier);
   const ai = aiSource(it);
   const tip = ai?.kind === 'gemini' && it.meta?.prompt ? `Gerado pelo Gemini. Prompt: ${it.meta.prompt}` : ai ? `Criado pelo ${ai.label}` : '';
   const badge = ai ? `<span class="badge ${ai.kind}" title="${esc(tip)}"><i></i>${ai.label}</span>` : '';
@@ -190,7 +206,7 @@ function renderItem(it) {
   if (it.type === 'image') {
     el.querySelector('.img').style.height = `${it.h}px`;
     el.querySelector(".rz").style.top = `${it.h + 2}px`;
-  } else if (it.type === 'frame') {
+  } else if (it.type === 'frame' || types[it.type]?.autoHeight === false) {
     el.style.height = `${it.h}px`;
   }
   if (it.color && it.type !== 'image') el.style.background = it.color;
@@ -220,7 +236,8 @@ function render() {
 function syncHeights() {
   const ops = [];
   for (const it of Object.values(state.items)) {
-    if (!['note', 'text', 'prompt'].includes(it.type) || editing?.id === it.id) continue;
+    const auto = ['note', 'text', 'prompt'].includes(it.type) || (types[it.type] && types[it.type].autoHeight !== false);
+    if (!auto || editing?.id === it.id) continue;
     const el = els.get(it.id);
     if (el && Math.abs(el.offsetHeight - it.h) > 2) ops.push(patch(it.id, { h: el.offsetHeight }));
   }
@@ -251,6 +268,18 @@ async function createAt(type, p) {
   setSelection([it.id]);
   const el = els.get(it.id);
   startEdit(it.id, el.querySelector('[data-field="text"]'), true);
+}
+
+async function createCustom(tool, p) {
+  const spec = await tool.create(p);
+  if (!spec) return;
+  if (!Number.isFinite(spec.x)) Object.assign(spec, { x: Math.round(p.x - (spec.w || 280) / 2), y: Math.round(p.y - 20) });
+  const [it] = await addItems([spec]);
+  if (!it) return;
+  state.items[it.id] = it;
+  render();
+  setSelection([it.id]);
+  if (tool.edit) startEdit(it.id, els.get(it.id)?.querySelector(`[data-field="${tool.edit}"]`), true);
 }
 
 async function uploadImage(file, p, extra = {}) {
@@ -340,6 +369,11 @@ vp.addEventListener('pointerdown', (e) => {
     setTool('select');
     return;
   }
+  if (customTools[tool]) {
+    createCustom(customTools[tool], p);
+    setTool('select');
+    return;
+  }
   if (tool === 'arrow') {
     if (!id) { arrowFrom = null; return render(); }
     if (!arrowFrom) { arrowFrom = id; return render(); }
@@ -401,7 +435,7 @@ vp.addEventListener('pointermove', (e) => {
     const w = Math.max(60, Math.round(drag.w + p.x - drag.sx));
     it.w = w;
     if (it.type === 'image') it.h = Math.round(w * drag.ratio);
-    else if (it.type === 'frame') it.h = Math.max(80, Math.round(drag.h + p.y - drag.sy));
+    else if (it.type === 'frame' || types[it.type]?.autoHeight === false) it.h = Math.max(80, Math.round(drag.h + p.y - drag.sy));
     renderItem(it);
     renderEdges();
   } else if (drag.kind === 'marquee') {
@@ -621,4 +655,32 @@ async function init() {
   if (!localStorage.getItem(`cam:${BOARD}`)) fitView();
   connect();
 }
+// API pública pras features do front.
+window.atelier = {
+  BOARD,
+  get state() { return state; },
+  get selected() { return [...selected]; },
+  get config() { return config; },
+  registerType(name, def) {
+    types[name] = def;
+    for (const [id, el] of els) if (state.items[id]?.type === name) el._sig = null;
+    render();
+  },
+  // { id, title, icon (svg interno, viewBox 24), key?, create(p) -> spec, edit?: campo a editar ao criar }
+  addTool(def) {
+    customTools[def.id] = def;
+    if (def.key) TOOL_KEYS[def.key] = def.id;
+    const btn = document.createElement('button');
+    btn.dataset.tool = def.id;
+    btn.title = def.title + (def.key ? ` (${def.key.toUpperCase()})` : '');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${def.icon}</svg>`;
+    btn.addEventListener('click', () => setTool(def.id));
+    $('#toolbar').insertBefore(btn, $('#toolbar .sep'));
+  },
+  api, bapi, sendOps, patch, addItems, toast, esc, assetUrl, aiSource, badgeHtml,
+  setSelection, startEdit, render, toWorld, viewCenter,
+  item: (id) => state.items[id],
+  el: (id) => els.get(id),
+};
+
 init();

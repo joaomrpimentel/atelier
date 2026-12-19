@@ -6,6 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, getBoard, listBoards, flushAll, HttpError } from './board.js';
 import { snapshot, contactSheet } from './render.js';
+import { routes } from './registry.js';
+import './features/index.js';
 import { geminiConfig, geminiGenerate, searchRefs, fetchImage } from './services.js';
 
 try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* sem .env */ }
@@ -83,6 +85,13 @@ async function route(req, res) {
     return send(res, 200, fs.readFileSync(file.p), file.type, { 'cache-control': file.immutable ? 'public, max-age=86400' : 'no-cache' });
   }
   if (parts[0] !== 'api') throw new HttpError(404, 'não encontrado');
+
+  // Rotas das features. ctx.board() resolve /api/<board>/... só quando a rota precisa
+  // (getBoard cria a pasta do board, então não chame à toa).
+  {
+    const ctx = { req, res, url, parts, method, board: () => getBoard(parts[1]), sub: parts[2] || '', send, readJson, readBody, HttpError };
+    for (const r of routes) if (await r(ctx)) return;
+  }
 
   if (parts[1] === 'health') return send(res, 200, { ok: true, app: 'atelier', pid: process.pid });
   if (parts[1] === 'config') return send(res, 200, { gemini: geminiConfig() });

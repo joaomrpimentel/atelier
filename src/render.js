@@ -1,6 +1,7 @@
 // Snapshot do board em PNG (SVG → resvg), pra o Claude enxergar o que existe no canvas.
 import { Resvg } from '@resvg/resvg-js';
 import { bbox, footprint, CAPTION_H } from './board.js';
+import { renderers } from './registry.js';
 
 const FONT = "Inter, 'Noto Sans', 'DejaVu Sans', 'Liberation Sans', Helvetica, Arial, sans-serif";
 const INK = '#2b2a33';
@@ -51,7 +52,9 @@ function renderItem(board, it, labels, k) {
   const by = it.author === 'claude';
   const ai = Boolean(it.meta?.model) || by;
   const out = [];
-  if (it.type === 'frame') {
+  if (renderers[it.type]) {
+    out.push(renderers[it.type](it, { board, esc, wrap, textBlock, aiBadge, FONT, INK, CLAUDE }));
+  } else if (it.type === 'frame') {
     out.push(`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="14" fill="#ffffff" fill-opacity="0.45" stroke="#c8c5bd" stroke-width="1.5"/>`);
     out.push(textBlock([it.text || 'Frame'], it.x + 4, it.y - 26, 15, '#6b6860', 600));
   } else if (it.type === 'image') {

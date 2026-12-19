@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { EXT_MIME } from './images.js';
+import { tools as featureTools } from './registry.js';
+import './features/index.js';
 
 const PORT = Number(process.env.ATELIER_PORT) || 4777;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -224,7 +226,9 @@ const TOOLS = [
   },
 ];
 
+TOOLS.push(...featureTools);
 const byName = Object.fromEntries(TOOLS.map((t) => [t.name, t]));
+const toolCtx = { api, b, text, image, uploadPath };
 
 function reply(id, result) { process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id, result })}\n`); }
 function fail(id, code, message) { process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id, error: { code, message } })}\n`); }
@@ -246,7 +250,7 @@ async function handle(msg) {
     const tool = byName[params?.name];
     if (!tool) return fail(id, -32602, `ferramenta desconhecida: ${params?.name}`);
     try {
-      return reply(id, { content: await tool.run(params.arguments || {}) });
+      return reply(id, { content: await tool.run(params.arguments || {}, toolCtx) });
     } catch (e) {
       return reply(id, { content: [text(`Erro: ${e.message}`)], isError: true });
     }

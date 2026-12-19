@@ -4,11 +4,13 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { imageSize, MIME_EXT } from './images.js';
+import { itemTypes } from './registry.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DATA = process.env.ATELIER_DATA ? path.resolve(process.env.ATELIER_DATA) : path.join(ROOT, 'boards');
 
-export const TYPES = ['image', 'note', 'text', 'frame', 'prompt'];
+export const BUILTIN_TYPES = ['image', 'note', 'text', 'frame', 'prompt'];
+export const isType = (t) => BUILTIN_TYPES.includes(t) || Boolean(itemTypes[t]);
 export const GAP = 32;
 export const CAPTION_H = 44;
 
@@ -115,15 +117,16 @@ class Board {
       if (o.op === 'put') {
         const v = { ...o.value };
         if (!v.id) v.id = newId();
-        if (isEdge ? !(items[v.from] && items[v.to]) : !TYPES.includes(v.type)) continue;
+        if (isEdge ? !(items[v.from] && items[v.to]) : !isType(v.type)) continue;
         coll[v.id] = v;
         out.push({ op: 'put', kind: isEdge ? 'edge' : 'item', value: v });
       } else if (o.op === 'patch') {
         const cur = coll[o.id];
         if (!cur) continue;
-        const { meta, ...rest } = o.value || {};
+        const { meta, data, ...rest } = o.value || {};
         Object.assign(cur, rest, { id: o.id });
         if (meta) cur.meta = { ...cur.meta, ...meta };
+        if (data) cur.data = { ...cur.data, ...data };
         out.push({ op: 'put', kind: isEdge ? 'edge' : 'item', value: cur });
       } else if (o.op === 'del') {
         if (!coll[o.id]) continue;
@@ -198,7 +201,7 @@ class Board {
     let prev = null;
     for (const spec of specs) {
       const type = spec.type || (spec.src ? 'image' : 'note');
-      if (!TYPES.includes(type)) throw new HttpError(400, `tipo inválido: ${type}`);
+      if (!isType(type)) throw new HttpError(400, `tipo inválido: ${type}`);
       const it = {
         id: newId(),
         type,
@@ -210,10 +213,15 @@ class Board {
       it.meta = { ...(spec.meta || {}) };
       for (const k of ['license', 'source', 'creator', 'prompt', 'model']) if (spec[k] != null) it.meta[k] = String(spec[k]);
       if (!Object.keys(it.meta).length) delete it.meta;
+      // Campos estruturados de tipos customizados (personagem, cena, escolha...).
+      if (spec.data && typeof spec.data === 'object') it.data = structuredClone(spec.data);
+      const custom = itemTypes[type];
 
-      const dw = { image: 300, note: 260, text: 420, frame: 900, prompt: 300 }[type];
+      const dw = custom?.w || { image: 300, note: 260, text: 420, frame: 900, prompt: 300 }[type];
       it.w = Math.round(Number(spec.w) || dw);
-      if (type === 'image') {
+      if (custom) {
+        it.h = Math.round(Number(spec.h) || custom.h?.(it, spec) || estimateTextHeight(it.text, it.w));
+      } else if (type === 'image') {
         if (!it.src) throw new HttpError(400, 'imagem sem src');
         let { width, height } = spec;
         if (!width || !height) ({ width, height } = this.readAsset(it.src));
@@ -273,12 +281,13 @@ class Board {
     const set = new Set(pick.map((i) => i.id));
     const items = pick
       .sort((a, b) => a.y - b.y || a.x - b.x)
-      .map(({ id, type, x, y, w, h, text, caption, author, src, meta, color }) => {
+      .map(({ id, type, x, y, w, h, text, caption, author, src, meta, color, ...rest }) => {
         const o = { id, type, x, y, w, h };
         if (text) o.text = text;
         if (caption) o.caption = caption;
         if (src) o.src = src;
         if (color) o.color = color;
+        if (rest.data) o.data = rest.data;
         if (author === 'claude') o.by = 'claude';
         if (meta && Object.keys(meta).length) o.meta = meta;
         return o;
