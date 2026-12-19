@@ -480,14 +480,16 @@ vp.addEventListener('pointerup', endDrag);
 vp.addEventListener('pointercancel', endDrag);
 
 vp.addEventListener('dblclick', (e) => {
-  const itemEl = e.target.closest('.item');
+  // Com pointer capture o Chrome entrega o dblclick ao #viewport: acha o alvo real pelo ponto.
+  const target = document.elementFromPoint(e.clientX, e.clientY) || e.target;
+  const itemEl = target.closest('.item');
   if (!itemEl) {
     if (tool === 'select') createAt('note', toWorld(e.clientX, e.clientY));
     return;
   }
   const id = itemEl.dataset.id;
   const it = state.items[id];
-  let field = e.target.closest('[data-field]');
+  let field = target.closest('[data-field]');
   if (!field && it.type !== 'image') field = itemEl.querySelector('[data-field]');
   if (field) startEdit(id, field);
 });
