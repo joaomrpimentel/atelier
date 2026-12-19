@@ -57,6 +57,14 @@ O modelo padrão é `gemini-2.5-flash-image`. Troque com `GEMINI_IMAGE_MODEL`. A
 | `board_connect` | setas com rótulo |
 | `refs_search` | busca no Openverse (Wikimedia, museus, Flickr CC) com folha de contato numerada |
 | `image_generate` | Gemini com referências do board |
+| `mockup_create` / `mockup_update` | interface em HTML vivo (HUD, menu, tela de app) num card com moldura; devolve o screenshot |
+| `mockup_view` | screenshot novo do mockup (largura/altura à escolha) e, se pedir, o código |
+
+### Mockups
+
+Cards de HTML vivo (ferramenta `M` na barra, ou `mockup_create` pelo Claude), com moldura de desktop, celular ou nenhuma. O card arrasta como qualquer item; **duplo clique** (ou o botão *interagir*) libera a interface, **Esc** ou clique fora volta. O HTML fica em `assets/<hash>.html` e roda num iframe `sandbox="allow-scripts"` com CSP sem rede: não enxerga o app nem a internet. Imagens do board entram por `../assets/<arquivo>` ou data URI.
+
+Screenshots (miniatura no snapshot e retorno pro Claude) usam o Chrome/Chromium instalado, pela linha de comando, sem puppeteer. Ele é procurado em `ATELIER_CHROME` e depois `google-chrome-stable`, `chromium`, `chromium-browser`, `google-chrome` no PATH. Sem Chrome, o mockup funciona igual no navegador; o snapshot mostra só o título.
 
 ## Dados
 
