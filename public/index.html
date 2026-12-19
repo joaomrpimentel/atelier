@@ -23,27 +23,27 @@
   </div>
 
   <header class="hud top-left">
-    <span class="logo"><img src="/logo.svg" alt="" width="22" height="22">atelier</span>
+    <span class="logo"><img src="/logo.svg" alt="" width="22" height="22"><span>atelier</span></span>
     <select id="board-select" title="Board"></select>
     <span id="status" class="dot" title="Conexão"></span>
   </header>
 
   <div class="hud top-right">
-    <button id="zoom-out" title="Diminuir zoom">−</button>
+    <button id="zoom-out" title="Diminuir zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
     <button id="zoom-label" title="Ajustar à tela (0)">100%</button>
-    <button id="zoom-in" title="Aumentar zoom">+</button>
+    <button id="zoom-in" title="Aumentar zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
   </div>
 
   <nav class="hud toolbar" id="toolbar">
-    <button data-tool="select" title="Selecionar / mover (V)">↖</button>
-    <button data-tool="note" title="Nota (N)">▢</button>
-    <button data-tool="text" title="Texto (T)">T</button>
-    <button data-tool="frame" title="Frame (F)">⬚</button>
-    <button data-tool="arrow" title="Seta: clique origem, depois destino (A)">→</button>
-    <button data-tool="prompt" title="Card de prompt (P)">✦</button>
+    <button data-tool="select" title="Selecionar / mover (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5l13 6.2-5.6 1.9-2 5.9z"/></svg></button>
+    <button data-tool="note" title="Nota (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v9.5L13.5 20H5z"/><path d="M13.5 20v-6.5H19"/></svg></button>
+    <button data-tool="text" title="Texto (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5V4.5h14v2M12 4.5v15M9 19.5h6"/></svg></button>
+    <button data-tool="frame" title="Frame (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3v18M16.5 3v18M3 7.5h18M3 16.5h18"/></svg></button>
+    <button data-tool="arrow" title="Seta: clique origem, depois destino (A)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M10 5h9v9"/></svg></button>
+    <button data-tool="prompt" title="Card de prompt (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.7 5 5 1.7-5 1.7-1.7 5-1.7-5-5-1.7 5-1.7z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></button>
     <span class="sep"></span>
-    <button id="add-image" title="Inserir imagem">🖼</button>
-    <button id="help-btn" title="Atalhos (?)">?</button>
+    <button id="add-image" title="Inserir imagem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-5-5-9.5 9"/></svg></button>
+    <button id="help-btn" title="Atalhos (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.4a2.4 2.4 0 0 1 4.6.8c0 1.6-2.3 2-2.3 3.6"/><path d="M12 16.6v.1"/></svg></button>
     <input id="file-input" type="file" accept="image/*" multiple hidden>
   </nav>
 

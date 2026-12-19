@@ -54,7 +54,7 @@ function toast(msg, kind = '') {
 function applyCam() {
   world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.z})`;
   vp.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
-  vp.style.backgroundSize = `${24 * cam.z}px ${24 * cam.z}px`;
+  vp.style.backgroundSize = `${512 * cam.z}px ${512 * cam.z}px`;
   $('#zoom-label').textContent = `${Math.round(cam.z * 100)}%`;
   clearTimeout(applyCam.t);
   applyCam.t = setTimeout(() => {
@@ -73,7 +73,7 @@ function zoomAt(cx, cy, f) {
 function fitView(items = Object.values(state.items)) {
   if (!items.length) { cam = { x: innerWidth / 2, y: innerHeight / 2, z: 1 }; return applyCam(); }
   const bb = bboxOf(items);
-  const z = Math.min(2, Math.max(0.05, Math.min((innerWidth - 120) / bb.w, (innerHeight - 160) / bb.h)));
+  const z = Math.min(2, Math.max(0.05, Math.min((innerWidth - 140) / bb.w, (innerHeight - 200) / bb.h)));
   cam = { z, x: innerWidth / 2 - (bb.x + bb.w / 2) * z, y: innerHeight / 2 - (bb.y + bb.h / 2) * z };
   applyCam();
 }
@@ -105,7 +105,8 @@ function bboxOf(items) {
   for (const it of items) {
     const b = boxOf(it);
     const h = b.h + (it.type === 'image' ? CAPTION_H : 0);
-    x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + h);
+    const top = b.y - (it.type === 'frame' ? 44 : it.type === 'text' ? 24 : 0);
+    x0 = Math.min(x0, b.x); y0 = Math.min(y0, top); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + h);
   }
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
@@ -188,7 +189,7 @@ function renderItem(it) {
   el.style.zIndex = it.type === 'frame' ? 0 : 2 + (it.z || 0);
   if (it.type === 'image') {
     el.querySelector('.img').style.height = `${it.h}px`;
-    el.querySelector('.rz').style.top = `${it.h - 6}px`;
+    el.querySelector(".rz").style.top = `${it.h + 2}px`;
   } else if (it.type === 'frame') {
     el.style.height = `${it.h}px`;
   }

@@ -82,3 +82,7 @@ Uma dependência: `@resvg/resvg-js`.
 ## Licença
 
 MIT
+
+## Créditos
+
+Fonte [Instrument Serif](https://github.com/Instrument/instrument-serif) (SIL OFL 1.1, em `public/fonts/`). Textura de cortiça gerada por `scripts/cork.js`.

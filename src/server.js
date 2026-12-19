@@ -13,12 +13,25 @@ try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* sem .env */ }
 export const PORT = Number(process.env.ATELIER_PORT) || 4777;
 const HOST = '127.0.0.1';
 const PUBLIC = path.join(ROOT, 'public');
-const STATIC = {
-  '/': ['index.html', 'text/html; charset=utf-8'],
-  '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
-  '/style.css': ['style.css', 'text/css; charset=utf-8'],
-  '/logo.svg': ['logo.svg', 'image/svg+xml'],
+const STATIC_TYPES = {
+  html: 'text/html; charset=utf-8',
+  js: 'text/javascript; charset=utf-8',
+  css: 'text/css; charset=utf-8',
+  svg: 'image/svg+xml',
+  png: 'image/png',
+  ttf: 'font/ttf',
+  woff2: 'font/woff2',
 };
+
+// Arquivos de public/, sem sair da pasta.
+function staticFile(pathname) {
+  const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
+  if (!/^[a-zA-Z0-9_-]+(\/[a-zA-Z0-9_-]+)*\.[a-z0-9]+$/.test(rel)) return null;
+  const type = STATIC_TYPES[rel.split('.').pop()];
+  const p = path.join(PUBLIC, rel);
+  if (!type || !p.startsWith(PUBLIC + path.sep) || !fs.existsSync(p)) return null;
+  return { p, type, immutable: /^(fonts\/|cork\.png$)/.test(rel) };
+}
 const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
 function send(res, status, body, type = 'application/json; charset=utf-8', headers = {}) {
@@ -65,9 +78,9 @@ async function route(req, res) {
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
   const method = req.method;
 
-  if (method === 'GET' && STATIC[url.pathname]) {
-    const [file, type] = STATIC[url.pathname];
-    return send(res, 200, fs.readFileSync(path.join(PUBLIC, file)), type, { 'cache-control': 'no-cache' });
+  const file = method === 'GET' && parts[0] !== 'api' && staticFile(url.pathname);
+  if (file) {
+    return send(res, 200, fs.readFileSync(file.p), file.type, { 'cache-control': file.immutable ? 'public, max-age=86400' : 'no-cache' });
   }
   if (parts[0] !== 'api') throw new HttpError(404, 'não encontrado');
 
