@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26' fill='%235b5bd6'>✦</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="world">
+      <svg id="edges" width="1" height="1">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path>
+          </marker>
+        </defs>
+        <g id="edge-layer"></g>
+      </svg>
+    </div>
+    <div id="marquee" hidden></div>
+  </div>
+
+  <header class="hud top-left">
+    <span class="logo">✦ atelier</span>
+    <select id="board-select" title="Board"></select>
+    <span id="status" class="dot" title="Conexão"></span>
+  </header>
+
+  <div class="hud top-right">
+    <button id="zoom-out" title="Diminuir zoom">−</button>
+    <button id="zoom-label" title="Ajustar à tela (0)">100%</button>
+    <button id="zoom-in" title="Aumentar zoom">+</button>
+  </div>
+
+  <nav class="hud toolbar" id="toolbar">
+    <button data-tool="select" title="Selecionar / mover (V)">↖</button>
+    <button data-tool="note" title="Nota (N)">▢</button>
+    <button data-tool="text" title="Texto (T)">T</button>
+    <button data-tool="frame" title="Frame (F)">⬚</button>
+    <button data-tool="arrow" title="Seta: clique origem, depois destino (A)">→</button>
+    <button data-tool="prompt" title="Card de prompt (P)">✦</button>
+    <span class="sep"></span>
+    <button id="add-image" title="Inserir imagem">🖼</button>
+    <button id="help-btn" title="Atalhos (?)">?</button>
+    <input id="file-input" type="file" accept="image/*" multiple hidden>
+  </nav>
+
+  <div id="help" class="panel" hidden>
+    <h3>Atalhos</h3>
+    <dl>
+      <dt>Arrastar no vazio</dt><dd>mover o canvas</dd>
+      <dt>Shift + arrastar</dt><dd>seleção em área</dd>
+      <dt>Roda / trackpad</dt><dd>rolar · Ctrl + roda: zoom</dd>
+      <dt>Duplo clique</dt><dd>nova nota · editar texto</dd>
+      <dt>Colar / soltar</dt><dd>imagens, links de imagem, texto</dd>
+      <dt>Soltar imagem no card de prompt</dt><dd>registra como resultado</dd>
+      <dt>V N T F A P</dt><dd>ferramentas</dd>
+      <dt>Del</dt><dd>apagar · Ctrl+D duplicar · 0 enquadrar</dd>
+    </dl>
+  </div>
+
+  <div id="toasts"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

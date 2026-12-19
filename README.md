@@ -1,0 +1,84 @@
+# ✦ atelier
+
+Board visual colaborativo entre você e o Claude. Ideias, referências, fluxos, textos e geração de imagem num canvas infinito, com sync em tempo real.
+
+Você mexe no navegador. O Claude mexe pelo MCP: lê o board, **vê** o board (snapshot em PNG), adiciona notas, busca referências com licença aberta, conecta ideias e gera imagens com o Gemini. Tudo aparece ao vivo pros dois.
+
+## Rodando
+
+```bash
+npm install
+npm start            # http://localhost:4777
+```
+
+Com Claude Code, abra o Claude nesta pasta: o `.mcp.json` registra o servidor `atelier`. Pra usar em qualquer pasta:
+
+```bash
+claude mcp add atelier --scope user -- node /caminho/para/atelier/src/mcp.js
+```
+
+O MCP sobe o servidor web sozinho se ele não estiver rodando.
+
+## No navegador
+
+| Ação | Como |
+|---|---|
+| Mover canvas | arrastar no vazio, roda do mouse/trackpad, espaço + arrastar |
+| Zoom | Ctrl + roda, `+` `-`, `0` enquadra tudo (ou a seleção) |
+| Nova nota | duplo clique no vazio, ou `N` |
+| Texto, frame, seta, prompt | `T`, `F`, `A` (clique origem → destino), `P` |
+| Editar | duplo clique ou Enter · Esc/Ctrl+Enter termina |
+| Selecionar em área | Shift + arrastar |
+| Imagens | colar, soltar arquivo/link, ou botão 🖼 |
+| Frame | arraste pelo título; leva junto o que está dentro |
+| Apagar / duplicar | Del · Ctrl+D |
+| Boards | seletor no topo, ou `?b=nome` na URL |
+
+Itens criados pelo Claude têm ✦.
+
+## Geração de imagem
+
+**Card de prompt** (✦ na barra): o texto é o prompt. Imagens com seta apontando pro card viram referência.
+
+- **Com `GEMINI_API_KEY`** no `.env` (veja `.env.example`), o botão **Gerar** chama o Gemini e coloca o resultado abaixo do card, ligado às referências.
+- **Sem chave** (plano grátis do app): **Copiar**, gere no [Gemini](https://gemini.google.com), arraste a imagem de volta **pra dentro do card**. Ela entra registrada como resultado daquele prompt.
+
+O modelo padrão é `gemini-2.5-flash-image`. Troque com `GEMINI_IMAGE_MODEL`. A API de imagem do Gemini, pelo que se vê hoje, não tem cota grátis; o app tem limite diário grátis.
+
+## Ferramentas MCP
+
+| Ferramenta | O que faz |
+|---|---|
+| `board_read` | JSON compacto do board + seleção e área visível do usuário |
+| `board_snapshot` | PNG do board, de um frame, de itens ou do que o usuário está vendo |
+| `board_selection` | o que o usuário selecionou ("essa imagem aqui") |
+| `board_add` | notas, textos, imagens (arquivo ou URL), frames, prompts; posicionamento automático |
+| `board_update` / `board_delete` | editar / remover |
+| `board_connect` | setas com rótulo |
+| `refs_search` | busca no Openverse (Wikimedia, museus, Flickr CC) com folha de contato numerada |
+| `image_generate` | Gemini com referências do board |
+
+## Dados
+
+Cada board fica em `boards/<nome>/board.json` + `assets/`. Arquivos simples, dá pra versionar, copiar, fazer backup. Mude o local com `ATELIER_DATA`.
+
+## Arquitetura
+
+```
+public/        app web, JS puro, sem build
+src/server.js  HTTP + SSE, só em 127.0.0.1
+src/board.js   estado, persistência, posicionamento automático
+src/render.js  snapshot SVG → PNG (resvg)
+src/services.js Gemini, Openverse
+src/mcp.js     servidor MCP (stdio), sem SDK
+```
+
+Uma dependência: `@resvg/resvg-js`.
+
+## Licenças das referências
+
+`refs_search` traz licença e fonte de cada imagem e elas ficam na legenda. Pra uso comercial, prefira CC0/PD (`commercial: true` filtra). CC BY exige atribuição; NC proíbe uso comercial.
+
+## Licença
+
+MIT
