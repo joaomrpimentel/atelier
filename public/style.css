@@ -38,20 +38,17 @@ button { font: inherit; color: inherit; }
 .item.flash { animation: flash 1.6s ease-out; }
 @keyframes flash { 0% { box-shadow: 0 0 0 6px rgba(91, 91, 214, .45); } 100% { box-shadow: 0 0 0 18px rgba(91, 91, 214, 0); } }
 
-.spark { color: var(--claude); font-size: 13px; }
 
 /* notas e prompts */
 .item.note, .item.prompt {
   background: #fff; border: 1.5px solid var(--line); border-radius: 10px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .04);
 }
-.item.by-claude.note { border-color: var(--claude-line); }
+.item.ai-claude.note, .item.ai-claude.prompt { border-left: 4px solid var(--claude); }
 .item .body { padding: 13px 14px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; min-height: 1.45em; outline: none; }
-.item.note .spark, .item.prompt .spark { position: absolute; top: 8px; right: 10px; }
-.item.note.by-claude .body { padding-right: 28px; }
 
 .item.prompt { background: #fff8ea; border-color: #ecd3a0; }
-.item.prompt .plabel { padding: 10px 14px 0; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #a77a1f; }
+.item.prompt .plabel { padding: 14px 14px 0; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #a77a1f; }
 .item.prompt .body { padding-top: 6px; }
 .item.prompt .pbtns { display: flex; gap: 6px; padding: 0 12px 12px; }
 .item.prompt .pbtns button { border: 1px solid #ecd3a0; background: #fff; border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
@@ -90,7 +87,7 @@ button { font: inherit; color: inherit; }
 .top-left { top: 12px; left: 12px; padding: 5px 10px; }
 .top-right { top: 12px; right: 12px; }
 #zoom-label { font-size: 12px; min-width: 52px; }
-.logo { font-weight: 700; color: var(--claude); letter-spacing: .01em; }
+.logo { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink); letter-spacing: .01em; }
 #board-select { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 6px; font: inherit; font-size: 13px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: #d33; }
 .dot.on { background: #2bb673; }
@@ -108,3 +105,19 @@ button { font: inherit; color: inherit; }
 .toast.err { background: #b42318; }
 .toast.claude { background: var(--claude); }
 @keyframes tin { from { transform: translateY(8px); opacity: 0; } }
+
+/* selo de IA */
+.badge {
+  position: absolute; z-index: 3; top: -10px; left: 10px; pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px;
+  font: 700 10px/16px var(--font); letter-spacing: .07em; text-transform: uppercase; color: #fff;
+  background: var(--claude); box-shadow: 0 1px 4px rgba(40, 40, 120, .3);
+}
+.badge i { width: 8px; height: 8px; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.badge.gemini { background: linear-gradient(90deg, #4285f4, #9b72cb 55%, #d96570); }
+.item.image .img { position: relative; }
+.item.image .badge { top: 8px; left: 8px; }
+.item.image.ai .img { box-shadow: 0 0 0 2.5px var(--claude); }
+.item.image.ai-gemini .img { box-shadow: 0 0 0 2.5px #9b72cb; }
+.item.text .badge { top: -18px; left: 2px; }
+.item.frame .badge { top: -28px; left: auto; right: 0; }

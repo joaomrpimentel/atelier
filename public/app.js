@@ -137,28 +137,35 @@ function applyOps(ops, origin) {
   if (origin === 'claude') {
     for (const id of touched) els.get(id)?.classList.remove('flash'), void els.get(id)?.offsetWidth, els.get(id)?.classList.add('flash');
     const n = ops.filter((o) => o.op !== 'del' && o.kind !== 'edge').length;
-    if (n) toast(`✦ Claude mexeu em ${n} item${n > 1 ? 's' : ''}`, 'claude');
+    if (n) toast(`Claude mexeu em ${n} item${n > 1 ? 's' : ''}`, 'claude');
   }
 }
 
 function contentSig(it) {
-  return JSON.stringify([it.type, it.text, it.caption, it.src, it.meta?.license, it.author, config.gemini.enabled]);
+  return JSON.stringify([it.type, it.text, it.caption, it.src, it.meta?.license, it.meta?.model, it.author, config.gemini.enabled]);
+}
+
+// Origem IA: imagem gerada (Gemini, via API ou app) ou item criado pelo Claude.
+function aiSource(it) {
+  if (it.meta?.model) return { kind: 'gemini', label: 'Gemini' };
+  if (it.author === 'claude') return { kind: 'claude', label: 'Claude' };
+  return null;
 }
 
 function buildContent(el, it) {
-  const by = it.author === 'claude';
-  const spark = by ? '<span class="spark" title="Claude">✦</span>' : '';
+  const ai = aiSource(it);
+  const tip = ai?.kind === 'gemini' && it.meta?.prompt ? `Gerado pelo Gemini. Prompt: ${it.meta.prompt}` : ai ? `Criado pelo ${ai.label}` : '';
+  const badge = ai ? `<span class="badge ${ai.kind}" title="${esc(tip)}"><i></i>${ai.label}</span>` : '';
   if (it.type === 'image') {
     const lic = it.meta?.license && !String(it.caption || '').includes(it.meta.license) ? ` <span class="lic">(${esc(it.meta.license)})</span>` : '';
-    const title = it.meta?.prompt ? ` title="${esc(it.meta.prompt)}"` : '';
-    el.innerHTML = `<div class="img"${title}><img src="${esc(assetUrl(it.src))}" alt="" draggable="false"></div><div class="cap" data-field="caption">${by ? '✦ ' : ''}${esc(it.caption || '')}${lic}</div><div class="rz"></div>`;
+    el.innerHTML = `<div class="img">${badge}<img src="${esc(assetUrl(it.src))}" alt="" draggable="false"></div><div class="cap" data-field="caption">${esc(it.caption || '')}${lic}</div><div class="rz"></div>`;
   } else if (it.type === 'frame') {
-    el.innerHTML = `<div class="ftitle" data-field="text">${esc(it.text || 'Frame')}</div><div class="rz"></div>`;
+    el.innerHTML = `<div class="ftitle" data-field="text">${esc(it.text || 'Frame')}</div>${badge}<div class="rz"></div>`;
   } else if (it.type === 'prompt') {
-    el.innerHTML = `<div class="plabel">PROMPT</div>${spark}<div class="body" data-field="text">${esc(it.text)}</div>
+    el.innerHTML = `${badge}<div class="plabel">PROMPT</div><div class="body" data-field="text">${esc(it.text)}</div>
       <div class="pbtns"><button data-act="copy">Copiar</button><button data-act="gen" ${config.gemini.enabled ? '' : 'disabled title="Configure GEMINI_API_KEY no .env, ou gere no app do Gemini e solte a imagem aqui"'}>Gerar</button></div><div class="rz"></div>`;
   } else {
-    el.innerHTML = `${it.type === 'note' ? spark : ''}<div class="body" data-field="text">${esc(it.text)}</div><div class="rz"></div>`;
+    el.innerHTML = `${badge}<div class="body" data-field="text">${esc(it.text)}</div><div class="rz"></div>`;
   }
 }
 
@@ -170,7 +177,7 @@ function renderItem(it) {
     world.append(el);
     els.set(it.id, el);
   }
-  el.className = `item ${it.type}${it.author === 'claude' ? ' by-claude' : ''}${selected.has(it.id) ? ' selected' : ''}${arrowFrom === it.id ? ' arrow-from' : ''}`;
+  el.className = `item ${it.type}${aiSource(it) ? ` ai ai-${aiSource(it).kind}` : ''}${selected.has(it.id) ? ' selected' : ''}${arrowFrom === it.id ? ' arrow-from' : ''}`;
   if (editing?.id !== it.id) {
     const sig = contentSig(it);
     if (el._sig !== sig) { buildContent(el, it); el._sig = sig; }

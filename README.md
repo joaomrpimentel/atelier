@@ -1,4 +1,4 @@
-# ✦ atelier
+# <img src="public/logo.svg" width="36" align="top"> atelier
 
 Board visual colaborativo entre você e o Claude. Ideias, referências, fluxos, textos e geração de imagem num canvas infinito, com sync em tempo real.
 
@@ -34,7 +34,7 @@ O MCP sobe o servidor web sozinho se ele não estiver rodando.
 | Apagar / duplicar | Del · Ctrl+D |
 | Boards | seletor no topo, ou `?b=nome` na URL |
 
-Itens criados pelo Claude têm ✦.
+Selos mostram o que veio de IA: **CLAUDE** (índigo) no que o Claude criou, **GEMINI** (gradiente) nas imagens geradas. Notas do Claude têm barra lateral; imagens de IA, contorno.
 
 ## Geração de imagem
 

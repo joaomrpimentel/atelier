@@ -39,8 +39,17 @@ export function edgePoint(r, tx, ty) {
   return [cx + dx * t, cy + dy * t];
 }
 
+function aiBadge(it, x, y) {
+  const label = it.meta?.model ? 'GEMINI' : it.author === 'claude' ? 'CLAUDE' : null;
+  if (!label) return '';
+  const fill = label === 'GEMINI' ? 'url(#gem)' : CLAUDE;
+  const w = 22 + label.length * 8.2;
+  return `<rect x="${x}" y="${y}" width="${w}" height="17" rx="8.5" fill="${fill}"/><text x="${x + 8}" y="${y + 12.5}" font-size="10" font-weight="700" letter-spacing="0.7" fill="#fff" font-family="${FONT}">✦ ${label}</text>`;
+}
+
 function renderItem(board, it, labels, k) {
   const by = it.author === 'claude';
+  const ai = Boolean(it.meta?.model) || by;
   const out = [];
   if (it.type === 'frame') {
     out.push(`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="14" fill="#ffffff" fill-opacity="0.45" stroke="#c8c5bd" stroke-width="1.5"/>`);
@@ -53,13 +62,15 @@ function renderItem(board, it, labels, k) {
     } catch { /* asset ausente */ }
     out.push(`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="6" fill="#e9e6df"/>`);
     if (href) out.push(`<image x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" href="${href}" preserveAspectRatio="xMidYMid slice"/>`);
+    if (ai) out.push(`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="6" fill="none" stroke="${it.meta?.model ? '#9b72cb' : CLAUDE}" stroke-width="2.5"/>`, aiBadge(it, it.x + 8, it.y + 8));
     const cap = [it.caption, it.meta?.license && !String(it.caption || '').includes(it.meta.license) ? `(${it.meta.license})` : ''].filter(Boolean).join(' ');
     if (cap) {
-      const lines = wrap((by ? '✦ ' : '') + cap, it.w, 12).slice(0, 2);
+      const lines = wrap(cap, it.w, 12).slice(0, 2);
       out.push(textBlock(lines, it.x, it.y + it.h + 4, 12, '#4a4852'));
     }
   } else if (it.type === 'text') {
     out.push(textBlock(wrap(it.text, it.w, 26), it.x, it.y, 26, INK, 600));
+    out.push(aiBadge(it, it.x + 2, it.y - 20));
   } else {
     const isPrompt = it.type === 'prompt';
     const top = isPrompt ? 26 : 0;
@@ -68,15 +79,16 @@ function renderItem(board, it, labels, k) {
     const fill = it.color || (isPrompt ? '#fff8ea' : '#ffffff');
     const stroke = isPrompt ? '#ecd3a0' : by ? '#c9cbf2' : '#dad7cf';
     out.push(`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`);
-    if (isPrompt) out.push(textBlock(['PROMPT'], it.x + 14, it.y + 6, 10, '#a77a1f', 700));
-    out.push(textBlock(lines, it.x + 14, it.y + 12 + top, 14));
-    if (by) out.push(`<text x="${it.x + it.w - 20}" y="${it.y + 22}" font-size="13" fill="${CLAUDE}" font-family="${FONT}">✦</text>`);
+    if (by) out.push(`<path d="M${it.x + 2} ${it.y + 8} V${it.y + h - 8}" stroke="${CLAUDE}" stroke-width="4" stroke-linecap="round"/>`);
+    if (isPrompt) out.push(textBlock(['PROMPT'], it.x + 14, it.y + 10, 10, '#a77a1f', 700));
+    out.push(textBlock(lines, it.x + 14, it.y + 14 + top, 14));
+    out.push(aiBadge(it, it.x + 10, it.y - 9));
   }
   if (labels) {
     const fs = Math.max(11, 12 / k);
     const lw = fs * 0.62 * (it.id.length + 1) + 8;
     const ly = it.type === 'frame' ? it.y + 6 : it.y - fs - 8;
-    const lx = it.type === 'frame' ? it.x + 6 : it.x;
+    const lx = it.type === 'frame' ? it.x + 6 : it.x + it.w - lw;
     out.push(`<rect x="${lx}" y="${ly}" width="${lw}" height="${fs + 6}" rx="4" fill="#111" fill-opacity="0.78"/>`);
     out.push(`<text x="${lx + 4}" y="${ly + fs + 1}" font-size="${fs}" fill="#fff" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">#${esc(it.id)}</text>`);
   }
@@ -126,7 +138,7 @@ export function snapshot(board, opts = {}) {
   });
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${region.x} ${region.y} ${region.w} ${region.h}">
-<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b4fa8"/></marker></defs>
+<defs><linearGradient id="gem"><stop offset="0" stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b4fa8"/></marker></defs>
 <rect x="${region.x}" y="${region.y}" width="${region.w}" height="${region.h}" fill="#f5f4f0"/>
 ${visible.filter((i) => i.type === 'frame').map((it) => renderItem(board, it, opts.labels, k)).join('\n')}
 ${edges.join('\n')}
